@@ -1,0 +1,26 @@
+-- DECK POINT · 03 · Políticas RLS.
+do $$ declare t text; begin foreach t in array array['profiles','ranks','point_movements','rewards','redemptions','missions','submissions','badges','user_badges','notifications','announcements','chat_messages'] loop execute format('alter table public.%I enable row level security',t); end loop; end $$;
+create policy p_sel on profiles for select to authenticated using(id=auth.uid() or is_admin() or is_ok());
+create policy p_upd on profiles for update to authenticated using(id=auth.uid() or is_admin()) with check(id=auth.uid() or is_admin());
+create policy r_sel on ranks for select to authenticated using(true);
+create policy r_adm on ranks for all to authenticated using(is_admin()) with check(is_admin());
+create policy m_sel on point_movements for select to authenticated using(user_id=auth.uid() or is_admin());
+create policy w_sel on rewards for select to authenticated using(is_ok() or is_admin());
+create policy w_adm on rewards for all to authenticated using(is_admin()) with check(is_admin());
+create policy d_sel on redemptions for select to authenticated using(user_id=auth.uid() or is_admin());
+create policy i_sel on missions for select to authenticated using(is_ok() or is_admin());
+create policy i_adm on missions for all to authenticated using(is_admin()) with check(is_admin());
+create policy s_sel on submissions for select to authenticated using(user_id=auth.uid() or is_admin());
+create policy b_sel on badges for select to authenticated using(true);
+create policy b_adm on badges for all to authenticated using(is_admin()) with check(is_admin());
+create policy ub_sel on user_badges for select to authenticated using(user_id=auth.uid() or is_admin());
+create policy n_sel on notifications for select to authenticated using(user_id=auth.uid());
+create policy n_upd on notifications for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+create policy n_adm on notifications for insert to authenticated with check(is_admin());
+create policy a_sel on announcements for select to authenticated using(is_ok() or is_admin());
+create policy a_adm on announcements for all to authenticated using(is_admin()) with check(is_admin());
+create policy c_sel on chat_messages for select to authenticated using(is_ok() or is_admin());
+create policy c_ins on chat_messages for insert to authenticated with check(user_id=auth.uid() and is_ok());
+create policy c_del on chat_messages for delete to authenticated using(user_id=auth.uid() or is_admin());
+alter publication supabase_realtime add table public.chat_messages;
+alter publication supabase_realtime add table public.notifications;
