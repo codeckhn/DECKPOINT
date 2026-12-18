@@ -8,10 +8,10 @@ let me=null,ch=null;
 // ---------- AUTH ----------
 $("#tLogin").onclick=()=>{$("#fLogin").classList.remove("hide");$("#fReg").classList.add("hide");$("#tLogin").classList.add("on");$("#tReg").classList.remove("on")};
 $("#tReg").onclick=()=>{$("#fReg").classList.remove("hide");$("#fLogin").classList.add("hide");$("#tReg").classList.add("on");$("#tLogin").classList.remove("on")};
-$("#fLogin").onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.signInWithPassword({email:$("#lEmail").value.trim(),password:$("#lPass").value});if(error)return msg("Correo o contraseña incorrectos");boot()};
+$("#fLogin").onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.signInWithPassword({email:$("#lEmail").value.trim(),password:$("#lPass").value});if(error)return msg(/confirm/i.test(error.message)?"Falta desactivar «Confirm email» en Supabase (Authentication › Email).":"Correo o contraseña incorrectos");boot()};
 $("#fReg").onsubmit=async e=>{e.preventDefault();if($("#rPass").value!==$("#rPass2").value)return msg("Las contraseñas no coinciden");
- const{error}=await sb.auth.signUp({email:$("#rEmail").value.trim(),password:$("#rPass").value,options:{data:{username:$("#rUser").value.trim()},emailRedirectTo:DP.SITE_URL}});
- error?msg(error.message):msg("¡Listo! Revisa tu correo para confirmar tu cuenta. Después un administrador la aprobará.",1)};
+ const{data:sd,error}=await sb.auth.signUp({email:$("#rEmail").value.trim(),password:$("#rPass").value,options:{data:{username:$("#rUser").value.trim()},emailRedirectTo:DP.SITE_URL}});
+ if(error)return msg(error.message);if(sd.session)boot();else msg("¡Cuenta creada! Espera la aprobación del administrador y vuelve a entrar más tarde.",1)};
 $("#forgot").onclick=async()=>{const m=$("#lEmail").value.trim();if(!m)return msg("Escribe tu correo arriba primero");const{error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:DP.SITE_URL});error?msg(error.message):msg("Te enviamos el enlace de recuperación",1)};
 $("#gateOut").onclick=out;async function out(){if(ch)sb.removeChannel(ch);await sb.auth.signOut();location.reload()}
 sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){const p=prompt("Nueva contraseña (mín. 8):");if(p&&p.length>=8)sb.auth.updateUser({password:p}).then(()=>alert("Contraseña actualizada"))}});
@@ -21,8 +21,8 @@ async function boot(){
  if(!session){$("#auth").classList.remove("hide");return}
  const u=session.user,{data:p}=await sb.from("profiles").select("*").eq("id",u.id).single();me=p;
  const gate=(t,m)=>{$("#gate").classList.remove("hide");$("#gateT").textContent=t;$("#gateP").textContent=m};
- if(!u.email_confirmed_at)return gate("Confirma tu correo","Te enviamos un enlace de confirmación. Ábrelo y vuelve a entrar.");
- if(!p||p.blocked)return gate("Cuenta bloqueada","Contacta a un administrador por WhatsApp.");
+ 
+ if(!p||p.blocked)return gate("Cuenta baneada","Un administrador suspendió tu cuenta. Si crees que es un error, escríbenos por WhatsApp.");
  if(!p.approved)return gate("Cuenta pendiente de aprobación","Un administrador revisará tu cuenta pronto.");
  $("#app").classList.remove("hide");buildNav();go("dash");
 }
@@ -72,7 +72,7 @@ async profile(){const ri=await rankInfo(me.points_total);const[{data:b},{data:ub
 async admin(){if(me.role!=="admin")return V("Sin permiso");
  const[{data:us},{data:rd},{data:sub},{data:st}]=await Promise.all([sb.from("profiles").select("*").order("created_at",{ascending:false}),sb.from("redemptions").select("*,rewards(name),profiles(username)").neq("status","Entregado").neq("status","Rechazado").order("created_at"),sb.from("submissions").select("*,missions(title,reward),profiles(username)").eq("status","pendiente"),sb.rpc("admin_stats")]);
  const S=st||{};V(`<h1>Panel administrativo</h1><div class=grid>${Object.entries(S).map(([k,v])=>`<div class=card><div class=mut>${k}</div><div class=big>${v}</div></div>`).join("")}</div>
- <h3>Usuarios</h3>${tbl(["Usuario","Estado","Puntos","Acciones"],(us||[]).map(u=>`<tr><td>${esc(u.username)}<br><small class=mut>${esc(u.deck_code)}</small></td><td>${u.approved?"✅":"⏳"} ${u.blocked?"🚫":""}</td><td>${u.points}</td><td>${u.approved?"":`<button class="btn sm" onclick="adm('admin_approve_user',{p_user:'${u.id}'})">Aprobar</button> `}<button class="btn sm" onclick="pts('${u.id}')">± Puntos</button> <button class="btn sm red" onclick="adm('admin_set_blocked',{p_user:'${u.id}',p_blocked:${!u.blocked}})">${u.blocked?"Desbloquear":"Bloquear"}</button></td></tr>`))}
+ <h3>Usuarios</h3>${tbl(["Usuario","Estado","Puntos","Acciones"],(us||[]).map(u=>`<tr><td>${esc(u.username)}<br><small class=mut>${esc(u.deck_code)}</small></td><td>${u.approved?"✅":"⏳"} ${u.blocked?"🚫":""}</td><td>${u.points}</td><td>${u.approved?"":`<button class="btn sm" onclick="adm('admin_approve_user',{p_user:'${u.id}'})">Aprobar</button> `}<button class="btn sm" onclick="pts('${u.id}')">± Puntos</button> <button class="btn sm red" onclick="adm('admin_set_blocked',{p_user:'${u.id}',p_blocked:${!u.blocked}})">${u.blocked?"Quitar ban":"🚫 Banear"}</button></td></tr>`))}
  <h3>Canjes activos</h3>${tbl(["Usuario","Premio","Estado","Cambiar"],(rd||[]).map(r=>`<tr><td>${esc(r.profiles?.username)}</td><td>${esc(r.rewards?.name)}</td><td>${r.status}</td><td>${["Preparando","Listo","Entregado","Rechazado"].map(s=>`<button class="btn sm ${s==="Rechazado"?"red":""}" onclick="adm('admin_set_redemption',{p_id:'${r.id}',p_status:'${s}'})">${s}</button>`).join(" ")}</td></tr>`))}
  <h3>Participaciones pendientes</h3>${tbl(["Usuario","Misión","Evidencia","Acción"],(sub||[]).map(s=>`<tr><td>${esc(s.profiles?.username)}</td><td>${esc(s.missions?.title)} (+${s.missions?.reward})</td><td>${esc(s.answer)} ${esc(s.link||"")}</td><td><button class="btn sm" onclick="adm('admin_review_submission',{p_id:'${s.id}',p_approve:true})">Aprobar</button> <button class="btn sm red" onclick="adm('admin_review_submission',{p_id:'${s.id}',p_approve:false})">Rechazar</button></td></tr>`))}
  <h3>Crear premio</h3><div class=card style="max-width:420px"><input id=rn placeholder=Nombre><input id=rd2 placeholder=Descripción><input id=rc placeholder=Categoría><input id=rp type=number placeholder="Precio en puntos"><input id=rs type=number placeholder=Stock><input id=ri placeholder="Imagen (ej: images/premios/x.png)"><button class="btn sm" onclick="newR()">Crear</button></div>

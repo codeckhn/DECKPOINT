@@ -1,9 +1,9 @@
 window.FAQ = [
 ["¿Qué es DECK POINT?","Una plataforma de recompensas para la comunidad de Car Parking Multiplayer: ganas puntos, subes de rango y canjeas premios."],
-["¿Cómo creo mi cuenta?","Pulsa «Crear cuenta», completa tus datos y confirma tu correo."],
-["¿Por qué no puedo entrar después de registrarme?","Necesitas tres cosas: sesión iniciada, correo confirmado y cuenta aprobada por un administrador."],
+["¿Cómo creo mi cuenta?","Pulsa «Crear cuenta», completa tus datos y espera la aprobación del administrador."],
+["¿Por qué no puedo entrar después de registrarme?","Un administrador debe aprobar tu cuenta. Cuando lo haga recibirás una notificación y podrás entrar."],
 ["¿Cuánto tarda la aprobación?","Normalmente se revisa en 24 a 48 horas. Recibirás una notificación."],
-["No me llegó el correo de confirmación","Revisa spam o promociones. Si no aparece, intenta registrarte de nuevo o escribe por WhatsApp."],
+["¿Tengo que confirmar mi correo?","No. Solo debes esperar a que un administrador apruebe tu cuenta."],
 ["¿Cómo recupero mi contraseña?","En el login pulsa «¿Olvidaste tu contraseña?» y sigue el enlace que te llegará al correo."],
 ["¿Cómo cambio mi contraseña?","Desde tu Perfil, sección Seguridad."],
 ["¿Qué es el código DECK?","Es tu identificador único dentro de la plataforma."],
@@ -36,5 +36,10 @@ window.FAQ = [
 ["¿Hacen directos?","Sí, sigue Kick y Twitch para eventos en vivo con misiones especiales."],
 ["¿Mi cuenta fue bloqueada, qué hago?","Contacta a un administrador por WhatsApp para revisar tu caso."],
 ["¿Es segura la plataforma?","Sí: autenticación de Supabase, políticas RLS y operaciones críticas en funciones seguras del servidor."],
-["¿Es gratis?","Sí, participar en DECK POINT es gratis."]
+["¿Es gratis?","Sí, participar en DECK POINT es gratis."],
+["¿Puedo subir videos?","Sí. En Comunidad pulsa ➕ y elige un video (máx. 45 MB). Un administrador lo aprobará antes de mostrarse."],
+["¿Cómo publico en la comunidad?","Entra a Comunidad, escribe tu texto, añade una imagen si quieres y pulsa Publicar. Un administrador debe aprobarla antes de mostrarse."],
+["¿Puedo seguir a otros jugadores?","Sí. En Personas busca por nombre, abre su perfil y pulsa Seguir. También puedes dar like y comentar sus publicaciones."],
+["¿Cómo se ve mi rango?","Tu rango aparece en tu perfil, en el ranking, en la comunidad y junto a tu nombre. En la sección Rangos ves todos y cuánto falta."],
+["¿Cómo añado mis redes al perfil?","En Perfil pega el enlace completo de tu TikTok, YouTube, Kick, Twitch, Instagram o Facebook. Se mostrará como botón que abre tu red."]
 ];

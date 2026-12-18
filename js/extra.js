@@ -18,7 +18,7 @@ window.submitM=async id=>{const{data:m}=await sb.from("missions").select("*").eq
   $("#ss").disabled=true;let path=null;
   if(f){path=`${me.id}/${Date.now()}-${safeN(f.name)}`;const{error}=await sb.storage.from("evidencias").upload(path,f);if(error){e.textContent=error.message;$("#ss").disabled=false;return}}
   const r=await rpc("submit_mission",{p_mission:id,p_answer:$("#sa").value||"(sin texto)",p_link:$("#sl").value||null,p_image:path});
-  $("#ss").disabled=false;if(r){d.remove();alert("¡Enviado! Un administrador lo revisará.")}}};
+  $("#ss").disabled=false;if(r){d.remove();alert("¡Enviado! Un administrador lo revisará.");go(window.CV||"missions")}}};
 // ---- Ranking con país ----
 R.rank=async()=>{const{data}=await sb.from("public_ranking").select("*").limit(100);
  V(`<h1>Ranking</h1>${tbl(["#","Usuario","País","Puntos acumulados"],(data||[]).map((x,i)=>`<tr><td>${i<3?["🥇","🥈","🥉"][i]:i+1}</td><td>${esc(x.username)}</td><td>${esc(x.country||"—")}</td><td>${x.points_total}</td></tr>`))}`)};
